@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shopping List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --farmfoods:#E8340A;--farmfoods-light:#FFF0EE;--farmfoods-mid:#F5A090;
+  --lidl:#0050AA;--lidl-light:#EEF4FF;--lidl-mid:#90B0E0;
+  --aldi:#00519C;--aldi-gold:#FFC72C;--aldi-light:#FAFBFF;--aldi-mid:#90B8E0;
+  --asda:#78BE20;--asda-light:#F0F8E8;--asda-mid:#B0D880;
+  --weekly:#1A7A7A;--weekly-light:#E8F5F5;
+  --fortnightly:#7A5A1A;--fortnightly-light:#FDF5E0;
+  --occasional:#5A1A7A;--occasional-light:#F5EEF8;
+  --dark:#141414;--mid:#4A4A5A;--soft:#8A8AA0;
+  --bg:#F4F5F8;--card:#FFFFFF;--border:#E4E6ED;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh;}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#0D1F0D 0%,#1A3A1A 50%,#2A5A2A 100%);padding:32px 20px 24px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(255,255,255,0.03) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(255,255,255,0.03) 40px);}
+.hero-inner{max-width:1040px;margin:0 auto;position:relative;}
+.hero-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:rgba(255,255,255,0.5);margin-bottom:6px;}
+.hero-title{font-size:34px;font-weight:800;color:#fff;letter-spacing:-1px;margin-bottom:4px;}
+.hero-title span{color:#7AE060;}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:20px;}
+.hero-shops{display:flex;gap:10px;flex-wrap:wrap;}
+.shop-badge{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:2px solid transparent;transition:all .2s ease;user-select:none;}
+.shop-badge.farmfoods{background:var(--farmfoods);color:#fff;}
+.shop-badge.lidl{background:var(--lidl);color:#fff;}
+.shop-badge.aldi{background:var(--aldi-gold);color:var(--aldi);}
+.shop-badge.asda{background:var(--asda);color:#fff;}
+.shop-badge.active{outline:3px solid #fff;outline-offset:2px;}
+.shop-badge.muted{opacity:.35;}
+
+/* CONTROLS */
+.controls{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.06);}
+.controls-inner{max-width:1040px;margin:0 auto;padding:10px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.freq-filter{display:flex;gap:6px;flex-wrap:wrap;}
+.freq-btn{padding:6px 12px;border-radius:20px;border:1.5px solid var(--border);background:#fff;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s ease;white-space:nowrap;}
+.freq-btn:hover{border-color:var(--weekly);}
+.freq-btn.all.active{background:var(--dark);color:#fff;border-color:var(--dark);}
+.freq-btn.weekly.active{background:var(--weekly-light);color:var(--weekly);border-color:var(--weekly);}
+.freq-btn.fortnightly.active{background:var(--fortnightly-light);color:var(--fortnightly);border-color:var(--fortnightly);}
+.freq-btn.occasional.active{background:var(--occasional-light);color:var(--occasional);border-color:var(--occasional);}
+.controls-right{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.count-badge{font-size:12px;font-family:'DM Mono',monospace;color:var(--soft);}
+.reset-all{padding:6px 12px;border-radius:20px;border:1.5px solid var(--border);background:#fff;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;color:var(--mid);transition:all .15s ease;}
+.reset-all:hover{border-color:#E03A3A;color:#E03A3A;}
+
+/* LAYOUT */
+.content{max-width:1040px;margin:0 auto;padding:20px 20px 48px;}
+.shops-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:700px){.shops-grid{grid-template-columns:1fr;}}
+
+/* SHOP CARD */
+.shop-card{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+.shop-card.hidden{display:none;}
+.shop-header{padding:14px 18px 12px;display:flex;align-items:center;gap:10px;}
+.shop-header.farmfoods{background:var(--farmfoods);}
+.shop-header.lidl{background:var(--lidl);}
+.shop-header.aldi{background:var(--aldi);}
+.shop-header.asda{background:var(--asda);}
+.shop-logo{font-size:20px;font-weight:800;color:#fff;letter-spacing:-0.5px;}
+.shop-logo.aldi{color:var(--aldi-gold);}
+.shop-tagline{font-size:11px;color:rgba(255,255,255,0.75);margin-left:auto;font-weight:500;}
+.shop-progress{padding:8px 18px;background:rgba(0,0,0,.04);display:flex;align-items:center;gap:10px;}
+.prog-bar{flex:1;height:4px;background:rgba(0,0,0,.1);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:2px;transition:width .3s ease;}
+.farmfoods .prog-fill{background:var(--farmfoods);}
+.lidl .prog-fill{background:var(--lidl);}
+.aldi .prog-fill{background:var(--aldi-gold);}
+.asda .prog-fill{background:var(--asda);}
+.prog-text{font-size:11px;font-family:'DM Mono',monospace;color:var(--soft);white-space:nowrap;}
+
+/* CATEGORY */
+.category{border-bottom:1px solid var(--border);}
+.category:last-child{border-bottom:none;}
+.cat-header{padding:9px 18px;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;background:#FAFBFC;transition:background .15s ease;}
+.cat-header:hover{background:#F4F5F8;}
+.cat-icon{font-size:14px;}
+.cat-name{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--mid);flex:1;}
+.cat-count{font-size:11px;font-family:'DM Mono',monospace;color:var(--soft);}
+.cat-chevron{font-size:11px;color:var(--soft);transition:transform .2s ease;}
+.cat-chevron.open{transform:rotate(180deg);}
+.cat-items{padding:4px 0;}
+.cat-items.collapsed{display:none;}
+
+/* ITEM ROWS */
+.item-row{display:flex;align-items:center;gap:10px;padding:8px 18px;transition:background .1s ease;cursor:pointer;}
+.item-row:hover{background:#F8F9FB;}
+.item-row.hidden{display:none;}
+.item-row.bought{opacity:.4;}
+.item-row.bought .item-name{text-decoration:line-through;color:var(--soft);}
+.item-check{width:20px;height:20px;border-radius:5px;border:2px solid var(--border);background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .15s ease;}
+.item-row.bought .item-check{background:var(--soft);border-color:var(--soft);color:#fff;}
+.item-name{font-size:13px;font-weight:500;color:var(--dark);flex:1;}
+.item-qty{font-size:11px;font-family:'DM Mono',monospace;color:var(--soft);white-space:nowrap;}
+.freq-tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:700;white-space:nowrap;flex-shrink:0;}
+.freq-weekly{background:var(--weekly-light);color:var(--weekly);}
+.freq-fortnightly{background:var(--fortnightly-light);color:var(--fortnightly);}
+.freq-occasional{background:var(--occasional-light);color:var(--occasional);}
+
+/* LEGEND */
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mid);}
+.leg-dot{width:10px;height:10px;border-radius:3px;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-label">Family of 5 · Cost-Optimised Plan</div>
+    <div class="hero-title">Weekly <span>Shopping List</span></div>
+    <div class="hero-sub">Tick items as you shop · filter by frequency or store · all five of you covered</div>
+    <div class="hero-shops">
+      <div class="shop-badge farmfoods active" onclick="filterShop('farmfoods')">🧊 Farmfoods</div>
+      <div class="shop-badge lidl active" onclick="filterShop('lidl')">🟡 Lidl</div>
+      <div class="shop-badge aldi active" onclick="filterShop('aldi')">🔵 Aldi</div>
+      <div class="shop-badge asda active" onclick="filterShop('asda')">🟢 Asda</div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="freq-filter">
+      <button class="freq-btn all active" onclick="filterFreq('all')">All items</button>
+      <button class="freq-btn weekly" onclick="filterFreq('weekly')">🔄 Weekly</button>
+      <button class="freq-btn fortnightly" onclick="filterFreq('fortnightly')">📅 Fortnightly</button>
+      <button class="freq-btn occasional" onclick="filterFreq('occasional')">🗓 Occasional</button>
+    </div>
+    <div class="controls-right">
+      <span class="count-badge" id="total-count">0 / 0 items</span>
+      <button class="reset-all" onclick="resetAll()">Reset all</button>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:var(--weekly)"></div> Weekly — buy every shop</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--fortnightly)"></div> Fortnightly — every other shop</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--occasional)"></div> Occasional — monthly or less</div>
+  </div>
+
+  <div class="shops-grid" id="shops-grid">
+
+    <!-- ══════════ FARMFOODS ══════════ -->
+    <div class="shop-card" id="card-farmfoods">
+      <div class="shop-header farmfoods">
+        <div class="shop-logo">Farmfoods</div>
+        <div class="shop-tagline">Frozen proteins + frozen fruit</div>
+      </div>
+      <div class="shop-progress farmfoods">
+        <div class="prog-bar"><div class="prog-fill" id="prog-farmfoods" style="width:0%"></div></div>
+        <div class="prog-text" id="prog-text-farmfoods">0%</div>
+      </div>
+
+      <div class="category">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span class="cat-icon">🧊</span><span class="cat-name">Freezer — Proteins</span>
+          <span class="cat-count" id="count-ff-frozen-protein"></span>
+          <span class="cat-chevron open">▼</span>
+        </div>
+        <div class="cat-items" id="cat-ff-frozen-protein">
+          <div class="item-row" onclick="toggleItem(this)" data-shop="farmfoods" data-freq="weekly"><div class="item-check"></div><div class="item-name">Chicken breast (frozen)</div><div class="item-qty">~800g/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="farmfoods" data-freq="weekly"><div class="item-check"></div><div class="item-name">Chicken thighs (frozen)</div><div class="item-qty">~1,300g/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span class="cat-icon">🫐</span><span class="cat-name">Freezer — Fruit (Shakes)</span>
+          <span class="cat-count" id="count-ff-frozen-fruit"></span>
+          <span class="cat-chevron open">▼</span>
+        </div>
+        <div class="cat-items" id="cat-ff-frozen-fruit">
+          <div class="item-row" onclick="toggleItem(this)" data-shop="farmfoods" data-freq="weekly"><div class="item-check"></div><div class="item-name">Frozen mixed berries</div><div class="item-qty">~600g/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="farmfoods" data-freq="weekly"><div class="item-check"></div><div class="item-name">Frozen summer fruits</div><div class="item-qty">~400g/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="farmfoods" data-freq="weekly"><div class="item-check"></div><div class="item-name">Frozen banana &amp; strawberry mix</div><div class="item-qty">~400g/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="farmfoods" data-freq="weekly"><div class="item-check"></div><div class="item-name">Frozen green smoothie mix (spinach, kale, mango or similar)</div><div class="item-qty">~320g/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ LIDL ══════════ -->
+    <div class="shop-card" id="card-lidl">
+      <div class="shop-header lidl">
+        <div class="shop-logo">Lidl</div>
+        <div class="shop-tagline">Fresh produce · dairy · bakery</div>
+      </div>
+      <div class="shop-progress lidl">
+        <div class="prog-bar"><div class="prog-fill" id="prog-lidl" style="width:0%"></div></div>
+        <div class="prog-text" id="prog-text-lidl">0%</div>
+      </div>
+
+
+      <div class="category">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span class="cat-icon">🥦</span><span class="cat-name">Fresh Vegetables</span>
+          <span class="cat-count" id="count-lidl-veg"></span>
+          <span class="cat-chevron open">▼</span>
+        </div>
+        <div class="cat-items" id="cat-lidl-veg">
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Broccoli</div><div class="item-qty">2 heads/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Courgette</div><div class="item-qty">2–3/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Green beans</div><div class="item-qty">250g/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Asparagus</div><div class="item-qty">1 bunch/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Mixed peppers</div><div class="item-qty">4–5/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Mushrooms</div><div class="item-qty">400g/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Baby spinach (bag)</div><div class="item-qty">2 bags/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Stir fry vegetable mix</div><div class="item-qty">400g/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Cucumber</div><div class="item-qty">1–2/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Cherry tomatoes / tomatoes</div><div class="item-qty">500g/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Garlic bulbs</div><div class="item-qty">2 bulbs/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span class="cat-icon">🥔</span><span class="cat-name">Fresh Potatoes &amp; Root Veg</span>
+          <span class="cat-count" id="count-lidl-potato"></span>
+          <span class="cat-chevron open">▼</span>
+        </div>
+        <div class="cat-items" id="cat-lidl-potato">
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Sweet potatoes</div><div class="item-qty">7–8/wk (5 Mon + 2 Fri)</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Baking potatoes (jacket)</div><div class="item-qty">5/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">New potatoes</div><div class="item-qty">~300g/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span class="cat-icon">🍌</span><span class="cat-name">Fresh Fruit</span>
+          <span class="cat-count" id="count-lidl-fruit"></span>
+          <span class="cat-chevron open">▼</span>
+        </div>
+        <div class="cat-items" id="cat-lidl-fruit">
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Bananas</div><div class="item-qty">2 bunches/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Mixed berries / strawberries</div><div class="item-qty">500g/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Blueberries</div><div class="item-qty">1 punnet/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Apples</div><div class="item-qty">4/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Avocados</div><div class="item-qty">1–2/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Lemons</div><div class="item-qty">4–5/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span class="cat-icon">🥛</span><span class="cat-name">Dairy &amp; Eggs</span>
+          <span class="cat-count" id="count-lidl-dairy"></span>
+          <span class="cat-chevron open">▼</span>
+        </div>
+        <div class="cat-items" id="cat-lidl-dairy">
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Eggs (large, free range)</div><div class="item-qty">18–24/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Greek yogurt (plain, full fat)</div><div class="item-qty">2 × 500g/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="lidl" data-freq="weekly"><div class="item-check"></div><div class="item-name">Cottage cheese (plain)</div><div class="item-qty">3 × 500g/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══════════ ALDI ══════════ -->
+    <div class="shop-card" id="card-aldi">
+      <div class="shop-header aldi">
+        <div class="shop-logo aldi">Aldi</div>
+        <div class="shop-tagline">Dry goods · ambient · condiments · dairy backup</div>
+      </div>
+      <div class="shop-progress aldi">
+        <div class="prog-bar"><div class="prog-fill" id="prog-aldi" style="width:0%"></div></div>
+        <div class="prog-text" id="prog-text-aldi">0%</div>
+      </div>
+
+      <div class="category">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span class="cat-icon">🍚</span><span class="cat-name">Dry — Grains &amp; Pasta</span>
+          <span class="cat-count" id="count-aldi-grains"></span>
+          <span class="cat-chevron open">▼</span>
+        </div>
+        <div class="cat-items" id="cat-aldi-grains">
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="fortnightly"><div class="item-check"></div><div class="item-name">White rice (long grain)</div><div class="item-qty">2kg bag</div><div class="freq-tag freq-fortnightly">Fortnightly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="fortnightly"><div class="item-check"></div><div class="item-name">Brown rice</div><div class="item-qty">2kg bag</div><div class="freq-tag freq-fortnightly">Fortnightly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="fortnightly"><div class="item-check"></div><div class="item-name">Wholewheat pasta (penne or fusilli)</div><div class="item-qty">2 × 500g</div><div class="freq-tag freq-fortnightly">Fortnightly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="fortnightly"><div class="item-check"></div><div class="item-name">Wholewheat spaghetti</div><div class="item-qty">2 × 500g</div><div class="freq-tag freq-fortnightly">Fortnightly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="weekly"><div class="item-check"></div><div class="item-name">Egg noodles (medium)</div><div class="item-qty">1 pack/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="weekly"><div class="item-check"></div><div class="item-name">Rolled oats (large bag)</div><div class="item-qty">1kg/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="fortnightly"><div class="item-check"></div><div class="item-name">Rice cakes (plain)</div><div class="item-qty">2 packs</div><div class="freq-tag freq-fortnightly">Fortnightly</div></div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span class="cat-icon">🥫</span><span class="cat-name">Tinned &amp; Ambient</span>
+          <span class="cat-count" id="count-aldi-tinned"></span>
+          <span class="cat-chevron open">▼</span>
+        </div>
+        <div class="cat-items" id="cat-aldi-tinned">
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="weekly"><div class="item-check"></div><div class="item-name">Tinned tuna in spring water</div><div class="item-qty">3 tins/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="weekly"><div class="item-check"></div><div class="item-name">Tinned chopped tomatoes</div><div class="item-qty">4 tins/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="weekly"><div class="item-check"></div><div class="item-name">Passata (carton)</div><div class="item-qty">2 × 500g/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span class="cat-icon">🥛</span><span class="cat-name">Ambient — Milk &amp; Dairy Alternatives</span>
+          <span class="cat-count" id="count-aldi-milk"></span>
+          <span class="cat-chevron open">▼</span>
+        </div>
+        <div class="cat-items" id="cat-aldi-milk">
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="weekly"><div class="item-check"></div><div class="item-name">Unsweetened almond milk (UHT)</div><div class="item-qty">6 × 1L/wk</div><div class="freq-tag freq-weekly">Weekly</div></div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span class="cat-icon">🧴</span><span class="cat-name">Condiments &amp; Sauces</span>
+          <span class="cat-count" id="count-aldi-condiments"></span>
+          <span class="cat-chevron open">▼</span>
+        </div>
+        <div class="cat-items" id="cat-aldi-condiments">
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="fortnightly"><div class="item-check"></div><div class="item-name">Low-sodium soy sauce</div><div class="item-qty">1 bottle</div><div class="freq-tag freq-fortnightly">Fortnightly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="fortnightly"><div class="item-check"></div><div class="item-name">Teriyaki sauce</div><div class="item-qty">1 bottle</div><div class="freq-tag freq-fortnightly">Fortnightly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="fortnightly"><div class="item-check"></div><div class="item-name">Honey (jar)</div><div class="item-qty">1 jar</div><div class="freq-tag freq-fortnightly">Fortnightly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="fortnightly"><div class="item-check"></div><div class="item-name">Almond butter (smooth)</div><div class="item-qty">1 jar</div><div class="freq-tag freq-fortnightly">Fortnightly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="fortnightly"><div class="item-check"></div><div class="item-name">Peanut butter (smooth, no added sugar)</div><div class="item-qty">1 jar</div><div class="freq-tag freq-fortnightly">Fortnightly</div></div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span class="cat-icon">🧀</span><span class="cat-name">Chiller — Dairy</span>
+          <span class="cat-count" id="count-aldi-chiller"></span>
+          <span class="cat-chevron open">▼</span>
+        </div>
+        <div class="cat-items" id="cat-aldi-chiller">
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="fortnightly"><div class="item-check"></div><div class="item-name">Parmesan (block or ready grated)</div><div class="item-qty">100g block</div><div class="freq-tag freq-fortnightly">Fortnightly</div></div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span class="cat-icon">🌱</span><span class="cat-name">Health &amp; Shake Ingredients</span>
+          <span class="cat-count" id="count-aldi-health"></span>
+          <span class="cat-chevron open">▼</span>
+        </div>
+        <div class="cat-items" id="cat-aldi-health">
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="fortnightly"><div class="item-check"></div><div class="item-name">Milled flaxseed</div><div class="item-qty">500g bag</div><div class="freq-tag freq-fortnightly">Fortnightly</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="aldi" data-freq="fortnightly"><div class="item-check"></div><div class="item-name">Whole chia seeds</div><div class="item-qty">250g bag</div><div class="freq-tag freq-fortnightly">Fortnightly</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ ASDA ══════════ -->
+    <div class="shop-card" id="card-asda">
+      <div class="shop-header asda">
+        <div class="shop-logo">Asda</div>
+        <div class="shop-tagline">Spices · dried herbs · specialist items</div>
+      </div>
+      <div class="shop-progress asda">
+        <div class="prog-bar"><div class="prog-fill" id="prog-asda" style="width:0%"></div></div>
+        <div class="prog-text" id="prog-text-asda">0%</div>
+      </div>
+
+      <div class="category">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span class="cat-icon">🌶</span><span class="cat-name">Spices &amp; Dried Herbs</span>
+          <span class="cat-count" id="count-asda-spices"></span>
+          <span class="cat-chevron open">▼</span>
+        </div>
+        <div class="cat-items" id="cat-asda-spices">
+          <div class="item-row" onclick="toggleItem(this)" data-shop="asda" data-freq="occasional"><div class="item-check"></div><div class="item-name">Smoked paprika</div><div class="item-qty">1 jar</div><div class="freq-tag freq-occasional">Occasional</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="asda" data-freq="occasional"><div class="item-check"></div><div class="item-name">Dried oregano</div><div class="item-qty">1 jar</div><div class="freq-tag freq-occasional">Occasional</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="asda" data-freq="occasional"><div class="item-check"></div><div class="item-name">Dried basil</div><div class="item-qty">1 jar</div><div class="freq-tag freq-occasional">Occasional</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="asda" data-freq="occasional"><div class="item-check"></div><div class="item-name">Garlic powder</div><div class="item-qty">1 jar</div><div class="freq-tag freq-occasional">Occasional</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="asda" data-freq="occasional"><div class="item-check"></div><div class="item-name">Black pepper (ground)</div><div class="item-qty">1 jar</div><div class="freq-tag freq-occasional">Occasional</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="asda" data-freq="occasional"><div class="item-check"></div><div class="item-name">Bay leaves (dried)</div><div class="item-qty">1 pack</div><div class="freq-tag freq-occasional">Occasional</div></div>
+          <div class="item-row" onclick="toggleItem(this)" data-shop="asda" data-freq="fortnightly"><div class="item-check"></div><div class="item-name">Olive oil (light / extra virgin)</div><div class="item-qty">500ml bottle</div><div class="freq-tag freq-fortnightly">Fortnightly</div></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- end shops-grid -->
+</div>
+
+<script>
+const activeShops = new Set(['farmfoods','lidl','aldi','asda']);
+let activeFreq = 'all';
+
+function filterShop(shop){
+  if(activeShops.has(shop)) activeShops.delete(shop);
+  else activeShops.add(shop);
+  document.querySelectorAll('.shop-badge').forEach(b=>{
+    const s=b.onclick.toString().match(/'(\w+)'/)[1];
+    b.classList.toggle('active', activeShops.has(s));
+    b.classList.toggle('muted', !activeShops.has(s));
+  });
+  document.querySelectorAll('.shop-card').forEach(c=>{
+    const s=c.id.replace('card-','');
+    c.classList.toggle('hidden', !activeShops.has(s));
+  });
+  updateAllCounts();
+}
+
+function filterFreq(freq){
+  activeFreq=freq;
+  document.querySelectorAll('.freq-btn').forEach(b=>{
+    b.classList.remove('active');
+    if(b.classList.contains(freq)||(freq==='all'&&b.classList.contains('all'))) b.classList.add('active');
+  });
+  document.querySelectorAll('.item-row').forEach(row=>{
+    const rowFreq=row.dataset.freq;
+    const show = freq==='all' || rowFreq===freq;
+    row.classList.toggle('hidden', !show);
+  });
+  updateAllCounts();
+}
+
+function toggleItem(row){
+  if(row.classList.contains('hidden')) return;
+  row.classList.toggle('bought');
+  const check=row.querySelector('.item-check');
+  check.textContent=row.classList.contains('bought')?'✓':'';
+  const shop=row.dataset.shop;
+  updateProgress(shop);
+  updateAllCounts();
+}
+
+function toggleCat(header){
+  const items=header.nextElementSibling;
+  const chevron=header.querySelector('.cat-chevron');
+  items.classList.toggle('collapsed');
+  chevron.classList.toggle('open');
+}
+
+function updateProgress(shop){
+  const card=document.getElementById('card-'+shop);
+  const all=card.querySelectorAll('.item-row:not(.hidden)');
+  const done=card.querySelectorAll('.item-row.bought:not(.hidden)');
+  const pct=all.length===0?0:Math.round(done.length/all.length*100);
+  document.getElementById('prog-'+shop).style.width=pct+'%';
+  document.getElementById('prog-text-'+shop).textContent=pct+'%';
+}
+
+function updateAllCounts(){
+  // Per-category counts
+  document.querySelectorAll('.cat-items').forEach(cat=>{
+    const countId='count-'+cat.id;
+    const el=document.getElementById(countId);
+    if(!el) return;
+    const visible=cat.querySelectorAll('.item-row:not(.hidden)');
+    const bought=cat.querySelectorAll('.item-row.bought:not(.hidden)');
+    el.textContent=bought.length+'/'+visible.length;
+  });
+  // Total count
+  const allVisible=document.querySelectorAll('.item-row:not(.hidden):not(.shop-card.hidden .item-row)');
+  const allBought=document.querySelectorAll('.item-row.bought:not(.hidden)');
+  // Recount properly
+  let totalV=0,totalB=0;
+  document.querySelectorAll('.shop-card:not(.hidden) .item-row:not(.hidden)').forEach(r=>{
+    totalV++;
+    if(r.classList.contains('bought')) totalB++;
+  });
+  document.getElementById('total-count').textContent=totalB+' / '+totalV+' items';
+  // Update all shop progress bars
+  activeShops.forEach(s=>updateProgress(s));
+}
+
+function resetAll(){
+  document.querySelectorAll('.item-row').forEach(row=>{
+    row.classList.remove('bought');
+    row.querySelector('.item-check').textContent='';
+  });
+  updateAllCounts();
+}
+
+// Init counts
+updateAllCounts();
+</script>
+</body>
+</html>
