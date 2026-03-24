@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caroline's Programme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal:#1A7A7A; --teal2:#24A0A0; --teal3:#0D5555;
+  --mint:#E8F5F5; --mint2:#D0EEEE;
+  --gold:#C9953A; --gold-light:#FDF3E0;
+  --green:#2E7D4F; --green-light:#EAF4EE;
+  --red:#8B2020; --red-light:#FAEAEA;
+  --slate:#4A6B6B; --slate-light:#E8EEEE;
+  --dark:#0D1F1F; --mid:#3A5A5A; --soft:#6A8A8A;
+  --bg:#F2F7F7; --card:#FFFFFF;
+  --border:#C8DADA; --border2:#E0EEEE;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh;}
+
+/* ── HEADER ── */
+.hero{background:linear-gradient(135deg,var(--teal3) 0%,var(--teal) 50%,var(--teal2) 100%);padding:36px 24px 28px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+.hero-inner{max-width:860px;margin:0 auto;position:relative;}
+.hero-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--mint2);margin-bottom:8px;}
+.hero-title{font-family:'Playfair Display',serif;font-size:38px;font-weight:900;color:#fff;line-height:1.1;margin-bottom:6px;}
+.hero-title span{color:#A8DDDD;}
+.hero-sub{font-size:14px;color:rgba(255,255,255,0.75);margin-bottom:20px;}
+.hero-stats{display:flex;gap:20px;flex-wrap:wrap;}
+.stat{background:rgba(255,255,255,0.12);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:10px 16px;text-align:center;}
+.stat-val{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#fff;display:block;}
+.stat-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.65);}
+
+/* ── NAV TABS ── */
+.nav-wrap{background:#fff;border-bottom:2px solid var(--border2);position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.06);}
+.nav{max-width:860px;margin:0 auto;display:flex;overflow-x:auto;scrollbar-width:none;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{flex-shrink:0;padding:14px 20px;border:none;background:none;cursor:pointer;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--soft);border-bottom:3px solid transparent;transition:all .2s ease;white-space:nowrap;}
+.nav-btn:hover{color:var(--teal);background:var(--mint);}
+.nav-btn.active{color:var(--teal);border-bottom-color:var(--teal);}
+
+/* ── CONTENT ── */
+.content{max-width:860px;margin:0 auto;padding:24px 16px 48px;}
+.section{display:none;}
+.section.active{display:block;}
+
+/* ── WEEK STRIP ── */
+.week-strip{display:flex;gap:6px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px;}
+.day-pill{flex-shrink:0;padding:8px 14px;border-radius:20px;border:2px solid var(--border);background:#fff;cursor:pointer;text-align:center;transition:all .15s ease;}
+.day-pill:hover{border-color:var(--teal);background:var(--mint);}
+.day-pill.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.day-pill.rest{border-color:var(--slate);opacity:.7;}
+.day-pill.run{border-color:var(--green);}
+.day-pill.run.active{background:var(--green);border-color:var(--green);}
+.dp-name{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;display:block;}
+.dp-type{font-size:10px;opacity:.75;display:block;margin-top:1px;}
+
+.day-panel{display:none;}
+.day-panel.active{display:block;}
+
+/* ── SECTION BANNERS ── */
+.banner{border-radius:8px 8px 0 0;padding:10px 16px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;display:flex;align-items:center;gap:8px;margin-top:18px;}
+.banner-teal{background:var(--teal);color:#fff;}
+.banner-gold{background:var(--gold);color:#fff;}
+.banner-green{background:var(--green);color:#fff;}
+.banner-slate{background:var(--slate);color:#fff;}
+.banner-red{background:var(--red);color:#fff;}
+
+/* ── TABLES ── */
+.card-table{width:100%;border-collapse:collapse;background:#fff;border-radius:0 0 10px 10px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:4px;overflow:hidden;}
+.card-table th{background:#F0F5F5;padding:8px 12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--mid);text-align:left;border-bottom:1px solid var(--border2);}
+.card-table td{padding:10px 12px;font-size:13px;border-bottom:1px solid #F5FAFA;vertical-align:top;}
+.card-table tr:last-child td{border-bottom:none;}
+.card-table tr:nth-child(even) td{background:#FAFEFE;}
+.cue{font-size:11px;color:var(--soft);margin-top:3px;font-style:italic;}
+.badge-sets{background:var(--mint2);color:var(--teal3);font-weight:700;font-size:12px;padding:2px 7px;border-radius:4px;}
+.badge-run{background:var(--green-light);color:var(--green);font-weight:700;font-size:12px;padding:2px 7px;border-radius:4px;}
+
+/* ── MEAL CARDS ── */
+.meal-day-panel{display:none;}
+.meal-day-panel.active{display:block;}
+.meal-grid{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.meal-card{background:#fff;border-radius:12px;border-left:4px solid var(--teal);padding:14px 16px;box-shadow:0 1px 6px rgba(0,0,0,0.05);}
+.meal-card.pre{border-left-color:var(--gold);}
+.meal-card.shake{border-left-color:var(--teal2);}
+.meal-card.snack{border-left-color:var(--slate);}
+.meal-time{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--soft);margin-bottom:4px;}
+.meal-name{font-size:15px;font-weight:700;color:var(--dark);margin-bottom:4px;}
+.meal-detail{font-size:13px;color:var(--mid);}
+.meal-macro{display:inline-block;background:var(--mint);color:var(--teal3);font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;margin-top:6px;}
+
+/* ── SUPPLEMENT CARDS ── */
+.supp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px;}
+.supp-card{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 1px 6px rgba(0,0,0,0.05);border-top:3px solid var(--teal);}
+.supp-name{font-size:14px;font-weight:700;color:var(--dark);margin-bottom:4px;}
+.supp-dose{font-size:13px;color:var(--teal);font-weight:600;margin-bottom:4px;}
+.supp-timing{font-size:12px;color:var(--mid);}
+.supp-note{font-size:11px;color:var(--soft);margin-top:4px;font-style:italic;}
+
+/* ── INFO BOXES ── */
+.info{background:var(--mint);border-left:4px solid var(--teal);border-radius:0 8px 8px 0;padding:12px 16px;font-size:13px;color:var(--dark);margin:10px 0;font-style:italic;}
+.warn{background:var(--gold-light);border-left:4px solid var(--gold);border-radius:0 8px 8px 0;padding:12px 16px;font-size:13px;color:var(--dark);margin:10px 0;}
+
+/* ── WEEK OVERVIEW TABLE ── */
+.overview-table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+.overview-table th{background:var(--teal);color:#fff;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;text-align:left;}
+.overview-table td{padding:10px 12px;font-size:13px;border-bottom:1px solid var(--border2);}
+.overview-table tr:last-child td{border-bottom:none;}
+.overview-table tr:nth-child(even) td{background:#FAFEFE;}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;}
+.tag-training{background:var(--mint2);color:var(--teal3);}
+.tag-run{background:var(--green-light);color:var(--green);}
+.tag-rest{background:var(--slate-light);color:var(--slate);}
+.tag-opt{background:#FFF3D0;color:#9A6A00;}
+
+/* ── PROGRESS RING ── */
+.prog-wrap{display:flex;align-items:center;gap:20px;background:#fff;border-radius:12px;padding:16px 20px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:16px;}
+.prog-text h3{font-family:'Playfair Display',serif;font-size:18px;color:var(--teal3);}
+.prog-text p{font-size:13px;color:var(--mid);margin-top:4px;}
+
+/* ── RUN SECTION ── */
+.run-block{background:#fff;border-radius:12px;border-left:4px solid var(--green);padding:16px;box-shadow:0 1px 6px rgba(0,0,0,0.05);margin:10px 0;}
+.run-title{font-size:14px;font-weight:700;color:var(--green);margin-bottom:8px;}
+.run-row{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border2);font-size:13px;}
+.run-row:last-child{border-bottom:none;}
+.run-phase{font-weight:700;min-width:120px;color:var(--dark);}
+.run-detail{color:var(--mid);}
+
+@media(max-width:600px){
+  .hero-title{font-size:28px;}
+  .supp-grid{grid-template-columns:1fr;}
+  .hero-stats{gap:10px;}
+  .stat{padding:8px 12px;}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-label">12-Week Programme</div>
+    <div class="hero-title">Caroline's <span>Training</span> Guide</div>
+    <div class="hero-sub">Strength · Energy · Confidence — 7th May 2026 target</div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-val">4</span><span class="stat-lbl">Weight Sessions</span></div>
+      <div class="stat"><span class="stat-val">2</span><span class="stat-lbl">Optional Runs</span></div>
+      <div class="stat"><span class="stat-val">~60</span><span class="stat-lbl">Mins/Session</span></div>
+      <div class="stat"><span class="stat-val">12</span><span class="stat-lbl">Weeks</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="nav-wrap">
+  <div class="nav">
+    <button class="nav-btn active" onclick="showSection('training')">🏋️ Training</button>
+    <button class="nav-btn" onclick="showSection('meals')">🥗 Meals</button>
+    <button class="nav-btn" onclick="showSection('supplements')">💊 Supplements</button>
+    <button class="nav-btn" onclick="showSection('overview')">📅 Week Overview</button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ══════════ TRAINING ══════════ -->
+<div class="section active" id="section-training">
+
+  <div class="week-strip">
+    <div class="day-pill active" onclick="showDay('mon')"><span class="dp-name">Mon</span><span class="dp-type">Optional</span></div>
+    <div class="day-pill" onclick="showDay('tue')"><span class="dp-name">Tue</span><span class="dp-type">Day 1</span></div>
+    <div class="day-pill" onclick="showDay('wed')"><span class="dp-name">Wed</span><span class="dp-type">Optional</span></div>
+    <div class="day-pill" onclick="showDay('thu')"><span class="dp-name">Thu</span><span class="dp-type">Day 2</span></div>
+    <div class="day-pill" onclick="showDay('fri')"><span class="dp-name">Fri</span><span class="dp-type">Day 3</span></div>
+    <div class="day-pill rest" onclick="showDay('sat')"><span class="dp-name">Sat</span><span class="dp-type">Rest</span></div>
+    <div class="day-pill" onclick="showDay('sun')"><span class="dp-name">Sun</span><span class="dp-type">Day 4</span></div>
+  </div>
+
+  <!-- MON -->
+  <div class="day-panel active" id="day-mon">
+    <div class="run-block">
+      <div class="run-title">🏃 Monday — Optional Run or Walk</div>
+      <div class="run-row"><span class="run-phase">Status</span><span class="run-detail">Optional — take it on good weeks, skip or walk on hard weeks</span></div>
+      <div class="run-row"><span class="run-phase">Walk warm-up</span><span class="run-detail">5 mins easy pace</span></div>
+      <div class="run-row"><span class="run-phase">Run</span><span class="run-detail">30–40 mins easy effort — walk intervals are fine</span></div>
+      <div class="run-row"><span class="run-phase">Walk cool-down</span><span class="run-detail">5 mins to bring heart rate down</span></div>
+      <div class="run-row"><span class="run-phase">Post-run stretches</span><span class="run-detail">Quad · Hip flexor · Calf · Hamstring · Pigeon pose — 5 mins</span></div>
+    </div>
+    <div class="info">Monday is optional. The four weights sessions (Tue/Thu/Fri/Sun) are the priority. If the boys have been relentless, a 20-minute walk is perfectly fine.</div>
+  </div>
+
+  <!-- TUE — DAY 1 -->
+  <div class="day-panel" id="day-tue">
+    <div class="info">Day 1 — Upper Body Push & Pull · 6:00am · ~60 mins · Burn: ~250 kcal gross</div>
+
+    <div class="banner banner-teal">🌅 Warm-Up — 8 mins</div>
+    <table class="card-table">
+      <thead><tr><th>Exercise</th><th>Reps / Duration</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Thoracic rotation (hands behind head)</td><td>8 each side</td><td>Seated or kneeling, open the chest</td></tr>
+        <tr><td>Shoulder CARs</td><td>5 each direction per arm</td><td>Slow deliberate full circles</td></tr>
+        <tr><td>Band pull-aparts</td><td>15 reps</td><td>Light band, arms straight</td></tr>
+        <tr><td>Wall slides</td><td>10 reps</td><td>Back flat to wall, arms overhead</td></tr>
+        <tr><td>Dead hang</td><td>20–30 sec</td><td>Decompress spine, passive shoulder stretch</td></tr>
+        <tr><td>World's greatest stretch</td><td>5 each side</td><td>Hip flexor + thoracic + hamstring combined</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-teal">🏋️ Main Lifts — 25 mins</div>
+    <table class="card-table">
+      <thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th><th>Coaching cue</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Barbell Overhead Press</strong></td><td><span class="badge-sets">4</span></td><td>6–8</td><td>90 sec</td><td>Brace core, press straight, lower controlled</td></tr>
+        <tr><td><strong>Barbell Bent-Over Row</strong></td><td><span class="badge-sets">4</span></td><td>6–8</td><td>90 sec</td><td>Hinge at hip, pull to lower chest, squeeze</td></tr>
+        <tr><td><strong>Dumbbell Incline Press</strong></td><td><span class="badge-sets">3</span></td><td>10–12</td><td>75 sec</td><td>30–45° bench, controlled descent</td></tr>
+        <tr><td><strong>Cable / Band Face Pull</strong></td><td><span class="badge-sets">3</span></td><td>15</td><td>60 sec</td><td>High pulley, elbows high, pull to forehead</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-gold">📈 Progression — Pull-Up Program (12 Weeks)</div>
+    <table class="card-table">
+      <thead><tr><th>Phase</th><th>Target</th><th>Structure</th></tr></thead>
+      <tbody>
+        <tr><td>Weeks 1–2</td><td>10 reps total</td><td>5 × 2 band assisted — full hang each rep</td></tr>
+        <tr><td>Weeks 3–4</td><td>15 reps total</td><td>5 × 3 — reduce band assistance slightly</td></tr>
+        <tr><td>Weeks 5–6</td><td>20 reps total</td><td>4 × 5 — aim for 1–2 unassisted</td></tr>
+        <tr><td>Weeks 7–8</td><td>25 reps total</td><td>5 × 5 — majority unassisted</td></tr>
+        <tr><td>Weeks 9–10</td><td>35 reps total</td><td>5 × 7 — fully unassisted</td></tr>
+        <tr><td>Weeks 11–12</td><td>50 reps total</td><td>5 × 10 — full unassisted pull-ups</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-red">⚡ HiiT — 10 mins (40 sec on / 20 sec off × 2 rounds)</div>
+    <table class="card-table">
+      <thead><tr><th>Exercise</th><th>Cue</th></tr></thead>
+      <tbody>
+        <tr><td>Battle rope alternating waves</td><td>Drive from shoulders, stay low</td></tr>
+        <tr><td>Press-ups (push-up board)</td><td>Vary grip position each round</td></tr>
+        <tr><td>Battle rope double slams</td><td>Full body, hinge at hips, explosive</td></tr>
+        <tr><td>Burpees</td><td>Controlled — step back if needed</td></tr>
+        <tr><td>Battle rope side-to-side waves</td><td>Lateral movement, core engaged</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-slate">🧘 Cool-Down — 5 mins</div>
+    <table class="card-table">
+      <thead><tr><th>Stretch</th><th>Hold</th></tr></thead>
+      <tbody>
+        <tr><td>Doorframe chest stretch</td><td>45 sec each side</td></tr>
+        <tr><td>Lat stretch — arm overhead on wall</td><td>45 sec each side</td></tr>
+        <tr><td>Child's pose</td><td>60 sec</td></tr>
+        <tr><td>Supine cross-body shoulder stretch</td><td>30 sec each side</td></tr>
+        <tr><td>Legs up the wall</td><td>2 min</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- WED -->
+  <div class="day-panel" id="day-wed">
+    <div class="run-block">
+      <div class="run-title">🏃 Wednesday — Optional Run or Walk</div>
+      <div class="run-row"><span class="run-phase">Status</span><span class="run-detail">Optional — same as Monday, take it when energy is good</span></div>
+      <div class="run-row"><span class="run-phase">Walk warm-up</span><span class="run-detail">5 mins easy pace</span></div>
+      <div class="run-row"><span class="run-phase">Run</span><span class="run-detail">30–40 mins easy to moderate — walk intervals fine</span></div>
+      <div class="run-row"><span class="run-phase">Walk cool-down</span><span class="run-detail">5 mins</span></div>
+      <div class="run-row"><span class="run-phase">Post-run stretches</span><span class="run-detail">Quad · Hip flexor · Calf · Hamstring · Pigeon pose — 5 mins</span></div>
+    </div>
+    <div class="info">Wednesday comes after back-to-back training days (Tue + any Mon run). If Tuesday's session was heavy, go easy or walk only. Recovery is part of the programme.</div>
+  </div>
+
+  <!-- THU — DAY 2 -->
+  <div class="day-panel" id="day-thu">
+    <div class="info">Day 2 — Lower Body: Squat & Hinge · 6:00am · ~60 mins · Burn: ~260 kcal + EPOC 24–48hrs</div>
+
+    <div class="banner banner-teal">🌅 Warm-Up — 8 mins</div>
+    <table class="card-table">
+      <thead><tr><th>Exercise</th><th>Reps / Duration</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Hip 90/90 stretch</td><td>60 sec each side</td><td>Internal and external rotation</td></tr>
+        <tr><td>Glute bridges (bodyweight)</td><td>15 reps</td><td>Pause and squeeze at top</td></tr>
+        <tr><td>Lateral band walks</td><td>12 each direction</td><td>Band above knees, stay low</td></tr>
+        <tr><td>Leg swings — front to back</td><td>10 each leg</td><td>Hold wall for balance</td></tr>
+        <tr><td>Leg swings — side to side</td><td>10 each leg</td><td>Open the hip, relaxed</td></tr>
+        <tr><td>Wide stance goblet squat (light)</td><td>10 reps</td><td>Knees tracking, wide stance</td></tr>
+        <tr><td>Ankle circles</td><td>10 each direction per foot</td><td>Improves squat depth</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-gold">🔥 Glute Activation — before loading</div>
+    <div class="warn">Don't skip this. Five minutes here means every main lift fires the right muscles. This is where the results come from.</div>
+    <table class="card-table">
+      <thead><tr><th>Exercise</th><th>Reps</th><th>Cue</th></tr></thead>
+      <tbody>
+        <tr><td>Banded glute bridge</td><td>20</td><td>Band above knees, push knees out</td></tr>
+        <tr><td>Banded clamshell</td><td>15 each side</td><td>Slow and controlled</td></tr>
+        <tr><td>Donkey kick</td><td>12 each side</td><td>Squeeze at top, hold 1 sec</td></tr>
+        <tr><td>Fire hydrant</td><td>12 each side</td><td>Control the arc</td></tr>
+        <tr><td>Standing glute squeeze</td><td>3 × 10 sec hold</td><td>Clench both glutes hard — builds mind-muscle connection</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-teal">🏋️ Main Lifts — 25 mins</div>
+    <table class="card-table">
+      <thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th><th>Coaching cue</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Barbell Back Squat</strong></td><td><span class="badge-sets">4</span></td><td>6–8</td><td>2 min</td><td>Chest up, full depth, drive through heels</td></tr>
+        <tr><td><strong>Romanian Deadlift</strong></td><td><span class="badge-sets">4</span></td><td>8–10</td><td>90 sec</td><td>Push hips back as far as possible — feel the glute-hamstring stretch</td></tr>
+        <tr><td><strong>Barbell Hip Thrust</strong></td><td><span class="badge-sets">4</span></td><td>10–12</td><td>90 sec</td><td>Drive through heels, 2 sec pause at top, full glute squeeze</td></tr>
+        <tr><td><strong>Banded Clamshell + Lateral Band Walk (SS)</strong></td><td><span class="badge-sets">3</span></td><td>20 + 12 each</td><td>60 sec</td><td>Superset — no rest between the two</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-gold">📈 Progression — Wall Sit & Squat Endurance</div>
+    <table class="card-table">
+      <thead><tr><th>Phase</th><th>Wall Sit</th><th>Bodyweight Squats</th></tr></thead>
+      <tbody>
+        <tr><td>Weeks 1–2</td><td>3 × 20 sec</td><td>3 × 10</td></tr>
+        <tr><td>Weeks 3–4</td><td>3 × 30 sec</td><td>3 × 15</td></tr>
+        <tr><td>Weeks 5–6</td><td>3 × 45 sec</td><td>3 × 20</td></tr>
+        <tr><td>Weeks 7–8</td><td>3 × 60 sec</td><td>3 × 25</td></tr>
+        <tr><td>Weeks 9–10</td><td>3 × 75 sec</td><td>3 × 30 — add pause at bottom</td></tr>
+        <tr><td>Weeks 11–12</td><td>3 × 90 sec</td><td>3 × 15 single leg (pistol progression)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-red">⚡ HiiT — 10 mins</div>
+    <table class="card-table">
+      <thead><tr><th>Exercise</th><th>Cue</th></tr></thead>
+      <tbody>
+        <tr><td>Step-ups with high knee drive</td><td>Drive knee above hip at top — activates upper glute</td></tr>
+        <tr><td>Sumo squat pulse</td><td>Stay low, pulse 3 times per rep</td></tr>
+        <tr><td>Step-up to reverse lunge</td><td>Up on step, step back long — glute stretch then contraction</td></tr>
+        <tr><td>Lateral band walk (fast)</td><td>Band above knees, stay low</td></tr>
+        <tr><td>Glute bridge hold + pulse</td><td>Hold at top, 3 pulses per rep</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-slate">🧘 Cool-Down — 5 mins</div>
+    <table class="card-table">
+      <thead><tr><th>Stretch</th><th>Hold</th></tr></thead>
+      <tbody>
+        <tr><td>Pigeon pose</td><td>60 sec each side</td></tr>
+        <tr><td>Supine hamstring stretch</td><td>60 sec each side</td></tr>
+        <tr><td>Hip flexor lunge stretch</td><td>45 sec each side</td></tr>
+        <tr><td>Figure-4 glute stretch (lying)</td><td>45 sec each side</td></tr>
+        <tr><td>Legs up the wall</td><td>2 min</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FRI — DAY 3 -->
+  <div class="day-panel" id="day-fri">
+    <div class="info">Day 3 — Upper Body: Functional & Core · 6:00am · ~60 mins · Burn: ~242 kcal</div>
+
+    <div class="banner banner-teal">🌅 Warm-Up — 8 mins</div>
+    <table class="card-table">
+      <thead><tr><th>Exercise</th><th>Reps / Duration</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Cat-cow</td><td>10 reps</td><td>Inhale to cow, exhale to cat — slow breath</td></tr>
+        <tr><td>Thread the needle</td><td>8 each side</td><td>Thoracic rotation, keep hips square</td></tr>
+        <tr><td>Scapular wall push-ups</td><td>12 reps</td><td>Arms straight, protract and retract shoulder blades</td></tr>
+        <tr><td>Band pull-aparts</td><td>15 reps</td><td>Straight arms, squeeze shoulder blades</td></tr>
+        <tr><td>Dead hang</td><td>20–30 sec</td><td>Passive shoulder decompression</td></tr>
+        <tr><td>Deep squat hold</td><td>30 sec</td><td>Hands together, elbows push knees out</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-teal">🏋️ Main Lifts — 25 mins</div>
+    <table class="card-table">
+      <thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th><th>Coaching cue</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Wide-Grip Lat Pulldown</strong></td><td><span class="badge-sets">4</span></td><td>8–10</td><td>90 sec</td><td>Think 'elbows to back pockets' — initiates from lats not biceps</td></tr>
+        <tr><td><strong>Straight-Arm Pulldown</strong></td><td><span class="badge-sets">3</span></td><td>12–15</td><td>75 sec</td><td>Arms straight, drive elbows to hips — lats only</td></tr>
+        <tr><td><strong>Ab Roller</strong></td><td><span class="badge-sets">3</span></td><td>8–12</td><td>60 sec</td><td>Slow out, pull from core to return</td></tr>
+        <tr><td><strong>Cable / Band Woodchop</strong></td><td><span class="badge-sets">3</span></td><td>12 each side</td><td>60 sec</td><td>Rotational core, controlled speed</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-gold">📈 Progression — Push-Up Program</div>
+    <table class="card-table">
+      <thead><tr><th>Phase</th><th>Target</th><th>Structure</th></tr></thead>
+      <tbody>
+        <tr><td>Weeks 1–2</td><td>20 total</td><td>4 × 5 wide grip on press-up board</td></tr>
+        <tr><td>Weeks 3–4</td><td>30 total</td><td>5 × 6 — alternate grip positions</td></tr>
+        <tr><td>Weeks 5–6</td><td>40 total</td><td>4 × 10 — introduce close grip</td></tr>
+        <tr><td>Weeks 7–8</td><td>50 total</td><td>5 × 10 — vary grip each set</td></tr>
+        <tr><td>Weeks 9–10</td><td>60 total</td><td>4 × 15 — increase tempo control</td></tr>
+        <tr><td>Weeks 11–12</td><td>50 consecutive</td><td>Work toward unbroken set, any grip</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-red">⚡ HiiT — 10 mins</div>
+    <table class="card-table">
+      <thead><tr><th>Exercise</th><th>Cue</th></tr></thead>
+      <tbody>
+        <tr><td>Battle rope alternating waves</td><td>Fast and consistent</td></tr>
+        <tr><td>Mountain climbers</td><td>Core tight, drive knees to chest</td></tr>
+        <tr><td>Battle rope double slams</td><td>Explosive hip hinge, full slam</td></tr>
+        <tr><td>Press-up to shoulder tap</td><td>Push-up then tap each shoulder — core stable throughout</td></tr>
+        <tr><td>Battle rope side-to-side waves</td><td>Stay low, drive from core</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-slate">🧘 Cool-Down — 5 mins</div>
+    <table class="card-table">
+      <thead><tr><th>Stretch</th><th>Hold</th></tr></thead>
+      <tbody>
+        <tr><td>Doorframe chest stretch</td><td>45 sec each side</td></tr>
+        <tr><td>Lat stretch — overhead on wall</td><td>45 sec each side</td></tr>
+        <tr><td>Neck side stretch</td><td>30 sec each side</td></tr>
+        <tr><td>Child's pose with arm reach</td><td>60 sec each side</td></tr>
+        <tr><td>Supine spinal twist</td><td>45 sec each side</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SAT -->
+  <div class="day-panel" id="day-sat">
+    <div class="info">Saturday — Full Rest. No training, no running. Recovery is where progress is made. Sleep, eat well, and look after yourself.</div>
+    <div class="run-block">
+      <div class="run-title">Saturday — Rest & Recovery</div>
+      <div class="run-row"><span class="run-phase">Movement</span><span class="run-detail">A gentle walk is fine if you want to move — no obligation</span></div>
+      <div class="run-row"><span class="run-phase">Focus</span><span class="run-detail">Sleep, nutrition, hydration, and time with family</span></div>
+      <div class="run-row"><span class="run-phase">Tomorrow</span><span class="run-detail">Sunday is Day 4 — your hardest lower body session. Rest well.</span></div>
+    </div>
+  </div>
+
+  <!-- SUN — DAY 4 -->
+  <div class="day-panel" id="day-sun">
+    <div class="info">Day 4 — Lower Body: Glute & Posterior Chain · Flexible timing · ~60 mins · Burn: ~260 kcal + EPOC 24–48hrs</div>
+    <div class="warn">Sunday has no fixed start time — morning works well but later in the day is fine. The important thing is that it happens.</div>
+
+    <div class="banner banner-teal">🌅 Warm-Up — 8 mins</div>
+    <table class="card-table">
+      <thead><tr><th>Exercise</th><th>Reps / Duration</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Hip 90/90 with forward lean</td><td>60 sec each side</td><td>Deeper than standard — reach forward</td></tr>
+        <tr><td>Hamstring walkouts</td><td>8 reps</td><td>From standing fold, walk hands to plank and back</td></tr>
+        <tr><td>Lateral band walks</td><td>12 each direction</td><td>Band above knees</td></tr>
+        <tr><td>Single leg glute bridge</td><td>10 each side</td><td>Bodyweight, full extension at top</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-gold">🔥 Glute Activation — before loading</div>
+    <div class="warn">Do this every Sunday without exception. The activation sequence primes the neural pathway so every main lift fires the right muscles.</div>
+    <table class="card-table">
+      <thead><tr><th>Exercise</th><th>Reps</th><th>Cue</th></tr></thead>
+      <tbody>
+        <tr><td>Banded glute bridge</td><td>20</td><td>Band above knees, push knees out</td></tr>
+        <tr><td>Banded clamshell</td><td>15 each side</td><td>Slow and controlled</td></tr>
+        <tr><td>Donkey kick</td><td>12 each side</td><td>Squeeze at top, hold 1 sec</td></tr>
+        <tr><td>Fire hydrant</td><td>12 each side</td><td>Control the arc</td></tr>
+        <tr><td>Standing glute squeeze</td><td>3 × 10 sec hold</td><td>Before every set today — clench both glutes hard</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-teal">🏋️ Main Lifts — 25 mins</div>
+    <table class="card-table">
+      <thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th><th>Coaching cue</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Sumo Deadlift</strong></td><td><span class="badge-sets">3</span></td><td>10–12</td><td>90 sec</td><td>Wide stance, toes out — inner thigh and glute sweep</td></tr>
+        <tr><td><strong>Bulgarian Split Squat</strong></td><td><span class="badge-sets">4</span></td><td>10–12 each</td><td>90 sec</td><td>Lean torso 10–15° forward — feel it in glute not quad</td></tr>
+        <tr><td><strong>Barbell Hip Thrust (pause)</strong></td><td><span class="badge-sets">4</span></td><td>12–15</td><td>90 sec</td><td>3 sec pause at top — mind-muscle connection is everything here</td></tr>
+        <tr><td><strong>Cable / Band Kickback</strong></td><td><span class="badge-sets">3</span></td><td>15–20 each</td><td>60 sec</td><td>Hold 1 sec at full extension, squeeze hard, slow return</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-gold">📈 Glute Activation & Shape Program</div>
+    <table class="card-table">
+      <thead><tr><th>Phase</th><th>Exercise</th><th>Sets / Reps</th></tr></thead>
+      <tbody>
+        <tr><td>Weeks 1–2</td><td>Bodyweight glute bridge + clamshell</td><td>3 × 20 + 3 × 15</td></tr>
+        <tr><td>Weeks 3–4</td><td>Single leg glute bridge</td><td>3 × 15 each — pause at top</td></tr>
+        <tr><td>Weeks 5–6</td><td>Elevated single leg glute bridge on step</td><td>3 × 15 each — greater range</td></tr>
+        <tr><td>Weeks 7–8</td><td>Frog pump (feet together, knees out)</td><td>3 × 25 — upper glute isolation</td></tr>
+        <tr><td>Weeks 9–10</td><td>Frog pump + single leg bridge superset</td><td>3 × 20 + 3 × 12 each</td></tr>
+        <tr><td>Weeks 11–12</td><td>Bodyweight hip thrust (shoulders on bench)</td><td>3 × 20 pause reps</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-red">⚡ HiiT — 10 mins</div>
+    <table class="card-table">
+      <thead><tr><th>Exercise</th><th>Cue</th></tr></thead>
+      <tbody>
+        <tr><td>Fast step-ups with high knee drive</td><td>Alternate legs, drive knee above hip</td></tr>
+        <tr><td>Lateral bounds</td><td>Land on single leg, soft knee, feel outer glute</td></tr>
+        <tr><td>Donkey kick to fire hydrant</td><td>Continuous upper glute activation</td></tr>
+        <tr><td>Reverse lunge with long stride</td><td>Emphasises glute stretch at bottom</td></tr>
+        <tr><td>Hip thrust isometric hold (floor)</td><td>40 sec hold at top — glute endurance burn</td></tr>
+      </tbody>
+    </table>
+
+    <div class="banner banner-slate">🧘 Cool-Down — 5 mins</div>
+    <table class="card-table">
+      <thead><tr><th>Stretch</th><th>Hold</th></tr></thead>
+      <tbody>
+        <tr><td>Pigeon pose</td><td>60 sec each side</td></tr>
+        <tr><td>Figure-4 glute stretch (lying)</td><td>45 sec each side</td></tr>
+        <tr><td>Standing quad stretch</td><td>30 sec each side</td></tr>
+        <tr><td>Hip flexor lunge stretch</td><td>45 sec each side</td></tr>
+        <tr><td>Legs up the wall</td><td>2 min</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ MEALS ══════════ -->
+<div class="section" id="section-meals">
+  <div class="info">All weights are raw and uncooked unless stated. Cottage cheese, Greek yogurt and tinned fish are weighed as purchased. Pre-workout snack on training days: small banana + 1 tsp nut butter at 5:30am. All shakes include 30g oats — ~21–25g P / ~333–385 kcal depending on flavour.</div>
+
+  <div class="week-strip">
+    <div class="day-pill" onclick="showMealDay('mmon')"><span class="dp-name">Mon</span><span class="dp-type">Optional</span></div>
+    <div class="day-pill active" onclick="showMealDay('mtue')"><span class="dp-name">Tue</span><span class="dp-type">Training</span></div>
+    <div class="day-pill" onclick="showMealDay('mwed')"><span class="dp-name">Wed</span><span class="dp-type">Optional</span></div>
+    <div class="day-pill" onclick="showMealDay('mthu')"><span class="dp-name">Thu</span><span class="dp-type">Training</span></div>
+    <div class="day-pill" onclick="showMealDay('mfri')"><span class="dp-name">Fri</span><span class="dp-type">Training</span></div>
+    <div class="day-pill rest" onclick="showMealDay('msat')"><span class="dp-name">Sat</span><span class="dp-type">Rest</span></div>
+    <div class="day-pill" onclick="showMealDay('msun')"><span class="dp-name">Sun</span><span class="dp-type">Training</span></div>
+  </div>
+
+  <div id="meal-days">
+    <!-- MON -->
+    <div class="meal-day-panel active" id="mday-mmon">
+      <div class="meal-grid">
+        <div class="meal-card shake"><div class="meal-time">Post run (if running) — Shake 6</div><div class="meal-name">Green Mango Glow + oats</div><div class="meal-detail">1 scoop whey + 30g oats + 80g green smoothie mix + 5g chia + 200ml almond milk</div><span class="meal-macro">~21g P / ~333 kcal</span></div>
+        <div class="meal-card"><div class="meal-time">8:30am — Breakfast</div><div class="meal-name">Scrambled eggs</div><div class="meal-detail">2 scrambled eggs</div></div>
+        <div class="meal-card"><div class="meal-time">1:00pm — Lunch</div><div class="meal-name">Chicken breast + white rice + broccoli</div><div class="meal-detail">170g chicken + 80g rice + broccoli<br><em style="font-size:11px;color:#5A8A8A">Marinade: lemon + garlic + smoked paprika + oregano + soy. Spoon cooking juices into container.</em></div></div>
+        <div class="meal-card snack"><div class="meal-time">3:30pm — Snack</div><div class="meal-name">Greek yogurt + berries + almonds</div><div class="meal-detail">150g yogurt + berries + 15g almonds</div></div>
+        <div class="meal-card"><div class="meal-time">6:30pm — Dinner</div><div class="meal-name">Chicken breast + sweet potato + green beans</div><div class="meal-detail">170g chicken + small sweet potato + green beans<br><em style="font-size:11px;color:#5A8A8A">Marinade: lemon + garlic + paprika, baked.</em></div></div>
+        <div class="meal-card snack"><div class="meal-time">9:00pm — Evening</div><div class="meal-name">Cottage cheese</div><div class="meal-detail">150g</div></div>
+      </div>
+    </div>
+    <!-- TUE -->
+    <div class="meal-day-panel" id="mday-mtue">
+      <div class="meal-card pre"><div class="meal-time">5:30am — Pre-workout</div><div class="meal-name">Small banana + 1 tsp nut butter</div></div>
+      <div class="meal-grid">
+        <div class="meal-card shake"><div class="meal-time">7:15am — Post-session shake</div><div class="meal-name">Shake 5 — PB Berry Power + oats</div><div class="meal-detail">1 scoop whey + 30g oats + 60g mixed berries + 10g PB + 8g flax + 200ml almond milk</div><span class="meal-macro">~25g P / ~385 kcal</span></div>
+        <div class="meal-card"><div class="meal-time">8:30am — Breakfast</div><div class="meal-name">Poached eggs</div><div class="meal-detail">2 poached eggs</div></div>
+        <div class="meal-card"><div class="meal-time">1:00pm — Lunch</div><div class="meal-name">Tinned tuna + rice + cucumber</div><div class="meal-detail">120g tuna + 80g white rice + cucumber + soy</div></div>
+        <div class="meal-card snack"><div class="meal-time">3:30pm — Snack</div><div class="meal-name">Rice cake + cottage cheese + cucumber</div><div class="meal-detail">1 rice cake + 80g cottage cheese + cucumber</div></div>
+        <div class="meal-card"><div class="meal-time">6:30pm — Dinner</div><div class="meal-name">Chicken thigh + tomato sauce + pasta</div><div class="meal-detail">170g chicken thigh + 80g wholewheat pasta + tomato sauce (tinned tomatoes + garlic + oregano)</div></div>
+        <div class="meal-card snack"><div class="meal-time">9:00pm — Evening</div><div class="meal-name">Cottage cheese</div><div class="meal-detail">120g</div></div>
+      </div>
+    </div>
+    <!-- WED -->
+    <div class="meal-day-panel" id="mday-mwed">
+      <div class="meal-grid">
+        <div class="meal-card shake"><div class="meal-time">Post-run (if running) — Shake 3</div><div class="meal-name">Mixed Berry & Flax + oats</div><div class="meal-detail">1 scoop whey + 30g oats + 80g mixed berries + 8g flax + 200ml almond milk</div><span class="meal-macro">~21g P / ~335 kcal</span></div>
+        <div class="meal-card"><div class="meal-time">8:30am — Breakfast</div><div class="meal-name">Egg omelette + mushrooms + spinach</div><div class="meal-detail">2 egg omelette + mushrooms + spinach</div></div>
+        <div class="meal-card"><div class="meal-time">1:00pm — Lunch</div><div class="meal-name">Chicken breast + brown rice + peppers</div><div class="meal-detail">170g chicken + 80g brown rice + roasted peppers + spinach<br><em style="font-size:11px;color:#5A8A8A">Marinade: lemon + garlic + smoked paprika + oregano + soy.</em></div></div>
+        <div class="meal-card snack"><div class="meal-time">3:30pm — Snack</div><div class="meal-name">Greek yogurt + honey + walnuts</div><div class="meal-detail">150g yogurt + 1 tsp honey + 15g walnuts</div></div>
+        <div class="meal-card"><div class="meal-time">6:30pm — Dinner</div><div class="meal-name">Chicken thigh + brown rice + courgette</div><div class="meal-detail">1 chicken thigh + 110g brown rice + courgette</div></div>
+        <div class="meal-card snack"><div class="meal-time">9:00pm — Evening</div><div class="meal-name">Cottage cheese</div><div class="meal-detail">150g</div></div>
+      </div>
+    </div>
+    <!-- THU -->
+    <div class="meal-day-panel" id="mday-mthu">
+      <div class="meal-card pre"><div class="meal-time">5:30am — Pre-workout</div><div class="meal-name">Small banana + 1 tsp nut butter</div></div>
+      <div class="meal-grid">
+        <div class="meal-card shake"><div class="meal-time">7:15am — Post-session shake</div><div class="meal-name">Shake 2 — PB Banana Smoothie + oats</div><div class="meal-detail">1 scoop whey + 30g oats + 60g frozen banana + 10g PB + 200ml almond milk</div><span class="meal-macro">~23g P / ~374 kcal</span></div>
+        <div class="meal-card"><div class="meal-time">8:30am — Breakfast</div><div class="meal-name">Egg omelette + mushrooms + spinach</div><div class="meal-detail">2 egg omelette + mushrooms + spinach</div></div>
+        <div class="meal-card"><div class="meal-time">1:00pm — Lunch</div><div class="meal-name">Tinned tuna + white rice + stir fry veg</div><div class="meal-detail">120g tuna + 80g white rice + stir fry veg + soy</div></div>
+        <div class="meal-card snack"><div class="meal-time">3:30pm — Snack</div><div class="meal-name">Apple + peanut butter + rice cake</div><div class="meal-detail">1 apple + 20g peanut butter + 1 rice cake</div></div>
+        <div class="meal-card"><div class="meal-time">6:30pm — Dinner</div><div class="meal-name">Chicken breast + jacket potato + asparagus</div><div class="meal-detail">170g chicken + small jacket potato + asparagus<br><em style="font-size:11px;color:#5A8A8A">Marinade: lemon + garlic + dill, baked.</em></div></div>
+        <div class="meal-card snack"><div class="meal-time">9:00pm — Evening</div><div class="meal-name">Cottage cheese</div><div class="meal-detail">120g</div></div>
+      </div>
+    </div>
+    <!-- FRI -->
+    <div class="meal-day-panel" id="mday-mfri">
+      <div class="meal-card pre"><div class="meal-time">5:30am — Pre-workout</div><div class="meal-name">Small banana + 1 tsp nut butter</div></div>
+      <div class="meal-grid">
+        <div class="meal-card shake"><div class="meal-time">7:15am — Post-session shake</div><div class="meal-name">Shake 6 — Green Mango Glow + oats</div><div class="meal-detail">1 scoop whey + 30g oats + 80g green smoothie mix + 5g chia + 200ml almond milk</div><span class="meal-macro">~21g P / ~333 kcal</span></div>
+        <div class="meal-card"><div class="meal-time">8:30am — Breakfast</div><div class="meal-name">Scrambled eggs + cottage cheese</div><div class="meal-detail">2 eggs + 80g cottage cheese</div></div>
+        <div class="meal-card"><div class="meal-time">1:00pm — Lunch</div><div class="meal-name">Chicken thigh + sweet potato + broccoli</div><div class="meal-detail">170g chicken thigh + sweet potato mash + broccoli</div></div>
+        <div class="meal-card snack"><div class="meal-time">3:30pm — Snack</div><div class="meal-name">Greek yogurt + oats + banana</div><div class="meal-detail">150g yogurt + 20g oats + small banana</div></div>
+        <div class="meal-card"><div class="meal-time">6:30pm — Dinner</div><div class="meal-name">Chicken thigh + new potatoes + mushrooms</div><div class="meal-detail">200g chicken thigh + 80g new potatoes + mushrooms + asparagus</div></div>
+        <div class="meal-card snack"><div class="meal-time">9:00pm — Evening</div><div class="meal-name">Cottage cheese</div><div class="meal-detail">120g</div></div>
+      </div>
+    </div>
+    <!-- SAT -->
+    <div class="meal-day-panel" id="mday-msat">
+      <div class="meal-grid">
+        <div class="meal-card"><div class="meal-time">8:30am — Breakfast</div><div class="meal-name">Egg omelette + peppers + onion</div><div class="meal-detail">3 egg omelette + mixed peppers + onion</div></div>
+        <div class="meal-card"><div class="meal-time">1:00pm — Lunch</div><div class="meal-name">Chicken thigh + salad</div><div class="meal-detail">170g chicken thigh + salad leaves + cucumber + cherry tomatoes</div></div>
+        <div class="meal-card snack"><div class="meal-time">3:00pm — Snack</div><div class="meal-name">Greek yogurt + banana + almonds</div><div class="meal-detail">150g yogurt + small banana + 10g almonds</div></div>
+        <div class="meal-card"><div class="meal-time">6:30pm — Dinner</div><div class="meal-name">Chicken thigh stir fry + egg noodles</div><div class="meal-detail">170g chicken thigh + 80g egg noodles + stir fry veg + teriyaki</div></div>
+        <div class="meal-card snack"><div class="meal-time">9:00pm — Evening</div><div class="meal-name">Cottage cheese</div><div class="meal-detail">150g</div></div>
+      </div>
+    </div>
+    <!-- SUN -->
+    <div class="meal-day-panel" id="mday-msun">
+      <div class="meal-card pre"><div class="meal-time">5:30am — Pre-workout</div><div class="meal-name">Small banana + 1 tsp nut butter</div></div>
+      <div class="meal-grid">
+        <div class="meal-card shake"><div class="meal-time">7:15am — Post-session shake</div><div class="meal-name">Shake 4 — Strawberry & Banana + oats</div><div class="meal-detail">1 scoop whey + 30g oats + 80g banana & strawberry + 5g chia + 250ml almond milk</div><span class="meal-macro">~21g P / ~345 kcal</span></div>
+        <div class="meal-card"><div class="meal-time">9:00am — Breakfast</div><div class="meal-name">Scrambled eggs + avocado</div><div class="meal-detail">2 eggs + quarter avocado</div></div>
+        <div class="meal-card"><div class="meal-time">1:00pm — Lunch (after shop)</div><div class="meal-name">Tinned tuna + salad + brown rice</div><div class="meal-detail">120g tinned tuna + mixed salad + 80g brown rice</div></div>
+        <div class="meal-card snack"><div class="meal-time">3:30pm — Snack</div><div class="meal-name">Greek yogurt + blueberries + walnuts</div><div class="meal-detail">150g yogurt + blueberries + 10g walnuts + honey</div></div>
+        <div class="meal-card"><div class="meal-time">7:00pm — Dinner</div><div class="meal-name">Chicken breast + tomato sauce + spaghetti</div><div class="meal-detail">170g chicken breast + 100g wholewheat spaghetti + tomato sauce (tinned tomatoes + garlic + oregano + basil)</div></div>
+        <div class="meal-card snack"><div class="meal-time">9:00pm — Evening</div><div class="meal-name">Cottage cheese</div><div class="meal-detail">150g</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SUPPLEMENTS ══════════ -->
+<div class="section" id="section-supplements">
+  <div class="info">All supplements taken every day including rest days unless noted. Timing is designed to work with meals and training for maximum benefit.</div>
+  <div class="supp-grid">
+    <div class="supp-card"><div class="supp-name">⚡ Creatine Monohydrate</div><div class="supp-dose">5g daily</div><div class="supp-timing">With pre-workout snack or morning drink — every day including rest days</div><div class="supp-note">Supports strength, energy and recovery. Takes 2–3 weeks to fully load.</div></div>
+    <div class="supp-card"><div class="supp-name">☀️ Vitamin D3</div><div class="supp-dose">1,000–2,000 IU daily</div><div class="supp-timing">Training days: with post-workout shake. Rest days: with breakfast.</div><div class="supp-note">Fat-soluble — must be taken with food for absorption.</div></div>
+    <div class="supp-card"><div class="supp-name">🐟 Omega-3 Fish Oil</div><div class="supp-dose">1–2g EPA/DHA daily</div><div class="supp-timing">Same timing as Vitamin D3 — with fatty food for best absorption</div><div class="supp-note">Anti-inflammatory, supports joint health and recovery.</div></div>
+    <div class="supp-card"><div class="supp-name">✨ Collagen Protein</div><div class="supp-dose">10–15g (half scoop)</div><div class="supp-timing">Afternoon snack — alongside a Vitamin C-rich food</div><div class="supp-note">Berries at the same time act as a cofactor for collagen synthesis. Myprotein hydrolysed bovine Type I & III.</div></div>
+    <div class="supp-card"><div class="supp-name">🌙 Magnesium Glycinate</div><div class="supp-dose">300mg every evening</div><div class="supp-timing">With cottage cheese at 9:00pm</div><div class="supp-note">Supports deep sleep, muscle recovery, and reduces next-day soreness.</div></div>
+  </div>
+</div>
+
+<!-- ══════════ OVERVIEW ══════════ -->
+<div class="section" id="section-overview">
+  <table class="overview-table">
+    <thead><tr><th>Day</th><th>Session</th><th>Type</th><th>Shake</th><th>Est. Burn</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Monday</strong></td><td>Optional run or walk</td><td><span class="tag tag-opt">Optional</span></td><td>Shake 6 + oats if running</td><td>~240 kcal</td></tr>
+      <tr><td><strong>Tuesday</strong></td><td>Day 1 — Upper Push & Pull · 6am</td><td><span class="tag tag-training">Weights</span></td><td>Shake 5 — PB Berry Power + oats</td><td>~250 kcal</td></tr>
+      <tr><td><strong>Wednesday</strong></td><td>Optional run or walk</td><td><span class="tag tag-opt">Optional</span></td><td>Shake 3 + oats if running</td><td>~240 kcal</td></tr>
+      <tr><td><strong>Thursday</strong></td><td>Day 2 — Lower Squat & Hinge · 6am</td><td><span class="tag tag-training">Weights</span></td><td>Shake 2 — PB Banana + oats</td><td>~260 kcal + EPOC</td></tr>
+      <tr><td><strong>Friday</strong></td><td>Day 3 — Upper Functional & Core · 6am</td><td><span class="tag tag-training">Weights</span></td><td>Shake 6 — Green Mango Glow + oats</td><td>~242 kcal</td></tr>
+      <tr><td><strong>Saturday</strong></td><td>Full rest</td><td><span class="tag tag-rest">Rest</span></td><td>None</td><td>—</td></tr>
+      <tr><td><strong>Sunday</strong></td><td>Day 4 — Lower Glute & PC</td><td><span class="tag tag-training">Weights</span></td><td>Shake 4 — Strawberry & Banana + oats</td><td>~260 kcal + EPOC</td></tr>
+    </tbody>
+  </table>
+  <div class="info" style="margin-top:16px">Weekly calorie burn from sessions: ~1,180–1,490 kcal depending on whether both optional runs are taken. Lower body sessions (Thu + Sun) produce elevated burn for 24–48hrs through EPOC — the real weekly total is meaningfully higher than the session numbers suggest.</div>
+</div>
+
+</div><!-- end content -->
+
+<script>
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+function showDay(id){
+  document.querySelectorAll('.day-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#section-training .day-pill').forEach(p=>p.classList.remove('active'));
+  document.getElementById('day-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+function showMealDay(id){
+  document.querySelectorAll('.meal-day-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#section-meals .day-pill').forEach(p=>p.classList.remove('active'));
+  document.getElementById('mday-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+</script>
+</body>
+</html>
